@@ -33,10 +33,7 @@ tags:
 
 ### 設定の置き場所
 
-設定は GitHub のリポジトリにまとめてます
-
-https://github.com/reon777/claude-shared
-
+設定は claude-shared という GitHub のリポジトリ（非公開）にまとめてます
 `setup.sh` で `~/.claude` にシンボリックリンクを張るので、どの Mac でも同じ設定になる
 
 ```
