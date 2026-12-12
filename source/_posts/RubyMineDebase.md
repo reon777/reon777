@@ -82,9 +82,9 @@ Aborting on container exit...
 ```
 
 ```bash
-Caused by: java.io.IOException: Cannot run program "/usr/local/bin/docker-compose" (in directory "/Users/ryosuke/Public/20221219_zaico_web/zaico_web"): error=2, No such file or directory
+Caused by: java.io.IOException: Cannot run program "/usr/local/bin/docker-compose" (in directory "/Users/example/Public/example_app"): error=2, No such file or directory
 ```
 
 ```bash
-Docker ボリューム 'Rubymine_2024_internal_gems_storage_4a5bbe64_dockercomposeUsersryosukePubli' をセットアップできませんでした。
+Docker ボリューム 'Rubymine_2024_internal_gems_storage_4a5bbe64_dockercomposeUsersexamplePubli' をセットアップできませんでした。
 ```

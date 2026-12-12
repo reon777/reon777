@@ -90,7 +90,6 @@ SFD芸人
 なんだこれ
 SFDは一番金銭感覚バグる
 
-<blockquote class="twitter-tweet"><p lang="ja" dir="ltr">ようやく重い腰を上げてDiFiやってる<br>流行りに乗ってパンケーキ<br>送金めんどい<br>APY高いのも今だけだろうしあんまりやる気出ない<br>だけど話題に置いてかれるのが嫌だ<br>ひとまず雰囲気掴むのが目的だし金額も最低限でやる<br>DiFi童貞を捨てるためだけに安い風俗に行ってる気持ち</p>&mdash; れおん (@reo3313) <a href="https://twitter.com/reo3313/status/1362574458414800899?ref_src=twsrc%5Etfw">February 19, 2021</a></blockquote> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
 
 DiFiにも一応チャレンジしてた
 けどあんまり儲からないし面白くないのですぐやめた

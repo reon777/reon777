@@ -5,7 +5,7 @@
   "scripts": {
     "server": "hexo server",
     "clean": "hexo clean",
-    "build": "TZ=Asia/Tokyo hexo generate"
+    "build": "node tools/build.cjs"
   },
   "hexo": {
     "version": "8.1.2"
@@ -24,7 +24,12 @@
     "hexo-renderer-marked": "^7.0.1",
     "hexo-renderer-stylus": "^3.0.1",
     "hexo-server": "^3.0.0",
-    "hexo-theme-icarus": "^6.1.1",
-    "hexo-toc": "^1.1.0"
+    "hexo-theme-icarus": "^7.0.1"
+  },
+  "overrides": {
+    "stylus": {
+      ".": "^0.64.0",
+      "glob": "^15.0.3"
+    }
   }
 }

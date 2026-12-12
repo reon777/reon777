@@ -14,7 +14,7 @@ Repository: https://github.com/reon777/reon777
 | Hosting | Cloudflare Pages |
 | Repository | GitHub |
 | ドメイン | Route53 at AWS |
-| Node.js | 22.13.1 |
+| Node.js | 22.24.0 |
 
 ## 開発
 
@@ -25,7 +25,7 @@ npm run server
 ## CI
 
 GitHub Actions で `npm run build` を実行する。
-Cloudflare Pages と同じ Node.js 22.13.1 を使う。
+Cloudflare Pages と同じ Node.js 22.24.0 を使う。
 
 ## 初期設定
 
@@ -61,9 +61,9 @@ Cloudflare Pages の設定:
 | Framework preset | Hexo |
 | Build command | `npm run build` |
 | Build output directory | `public` |
-| Environment variables | `NODE_VERSION=22.13.1`, `TZ=Asia/Tokyo` |
+| Environment variables | `NODE_VERSION=22.24.0`, `TZ=Asia/Tokyo` |
 
-Hexo 8 系のため、Cloudflare Pages では `NODE_VERSION=22.13.1` でビルドする。
+Hexo 8 系のため、Cloudflare Pages では `NODE_VERSION=22.24.0` でビルドする。
 
 ### テーマ設定
 
@@ -76,6 +76,22 @@ Icarus は `themes/icarus` に vendoring せず、`hexo-theme-icarus` npm packag
 npm install hexo-theme-icarus@latest
 npm run build
 ```
+
+### 依存関係のセキュリティ更新
+
+`npm audit` で既知の脆弱性を確認する。CI は High 以上の指摘で失敗する。
+Dependabot は npm を毎週、GitHub Actions を毎月チェックする設定。
+GitHub の Dependabot alerts / Secret scanning の有効化はリポジトリ設定で別途行う。
+
+`hexo-toc` は使用せず、Icarus の目次ウィジェットを利用する。
+Icarus 7 への更新に合わせて `_config.icarus.yml` を移行済み。
+
+`package.json` の overrides は、Stylus とその glob 依存を修正版に揃えるためのもの。
+上流の `hexo-renderer-stylus` が修正版に対応したら、overrides の削除を検討する。
+更新後はビルドに加え、CSS、PC・スマホの目次、検索、画像拡大を確認する。
+
+Cloudflare Pages の `NODE_VERSION` も `.nvmrc` と同じ値に更新する。
+リポジトリ内の設定変更だけでは、管理画面で設定済みの環境変数は変更されない。
 
 ### 独自 CSS
 

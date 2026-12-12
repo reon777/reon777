@@ -34,4 +34,4 @@ Task :app:stripDebugDebugSymbols in app Finished
 
 JDKバージョンを11以上にするには、最新のAndroid Studioをダウンロードして、Android Studio → Preferences → Build Tools → GradleのGradle JDKを11以上に指定してください。
 
-{% asset_img 2021-11-26-14-35-05.png %}
+設定画面の「Gradle JDK」で JDK 11 以上を選択し、「Apply」「OK」で保存します。
