@@ -84,6 +84,7 @@ Dependabot は npm を毎週、GitHub Actions を毎月チェックする設定�
 GitHub の Dependabot alerts / Secret scanning の有効化はリポジトリ設定で別途行う。
 
 `hexo-toc` は使用せず、Icarus の目次ウィジェットを利用する。
+既存記事の `<!-- toc -->` は `scripts/inline-toc.js` で Hexo 標準の目次に変換するため、記事本文の変更は不要。
 Icarus 7 への更新に合わせて `_config.icarus.yml` を移行済み。
 
 `package.json` の overrides は、Stylus とその glob 依存を修正版に揃えるためのもの。
