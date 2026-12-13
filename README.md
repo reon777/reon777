@@ -95,6 +95,16 @@ Icarus 7 への更新に合わせて `_config.icarus.yml` を移行済み。
 Cloudflare Pages の `NODE_VERSION` も `.nvmrc` と同じ値に更新する。
 リポジトリ内の設定変更だけでは、管理画面で設定済みの環境変数は変更されない。
 
+### 配信時のセキュリティヘッダー
+
+`npm run build` は生成後に `deployment/_headers` を `public/_headers` にコピーし、Cloudflare Pages が配信時に適用する。
+HSTS は1日（86400秒）のみで、サブドメインや preload は対象外。
+`frame-ancestors 'self'` と `X-Frame-Options: SAMEORIGIN` は、他サイトからこのブログを iframe に埋め込むことを制限する。ブログ内の広告や動画 iframe の読み込みは制限しない。
+
+リソース読み込みの CSP は Report-Only の検証用で、通信をブロックしない。
+レポート収集サービスは設けていないため、自動収集・通知は行わない。ブラウザーの開発者ツールで Report-Only 違反を確認し、インラインスクリプトや広告・解析・Twitter 等の実際の通信を調査してから強制適用を検討する。
+許可リストは検証開始時の候補であり、安全性を確認済みの送信先一覧ではない。
+
 ### 独自 CSS
 
 見出しなどの独自 CSS は `source/css/custom.css` を編集する。  
