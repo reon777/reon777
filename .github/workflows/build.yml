@@ -33,4 +33,4 @@ jobs:
         run: npm run build
 
       - name: Validate CSP header generation
-        run: node --test tools/csp-headers.test.cjs
+        run: node --test tools/csp-headers.test.cjs tools/csp-diagnostics.test.cjs
