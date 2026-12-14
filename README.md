@@ -97,7 +97,11 @@ Cloudflare Pages の `NODE_VERSION` も `.nvmrc` と同じ値に更新する。
 
 ### 配信時のセキュリティヘッダー
 
-`npm run build` は生成後に `deployment/_headers` を `public/_headers` にコピーし、Cloudflare Pages が配信時に適用する。
+`npm run build` は `deployment/_headers` のハッシュ欄を展開して `public/_headers` に出力し、Cloudflare Pages が配信時に適用する。
+`deployment/csp-script-hashes.json` は確認済みインラインスクリプトのSHA-256許可リスト。HTML内のスクリプトを自動で全許可しない。
+テーマや設定の更新時は生成HTML内の変更を確認し、必要なスクリプト本文（タグを除き、空白を保持、改行はブラウザー同様LF）からハッシュを再計算してPRで更新する。
+ハッシュはReport-Onlyの `script-src` にだけ追加する。イベント属性や `javascript:` URL、外部通信の許可は別途検証が必要で、強制適用の準備完了を意味しない。
+ヘッダー生成はCloudflareの1行2000バイト以内であることを検査し、上限超過時はビルドを失敗させる。
 HSTS は1日（86400秒）のみで、サブドメインや preload は対象外。
 `frame-ancestors 'self'` と `X-Frame-Options: SAMEORIGIN` は、他サイトからこのブログを iframe に埋め込むことを制限する。ブログ内の広告や動画 iframe の読み込みは制限しない。
 

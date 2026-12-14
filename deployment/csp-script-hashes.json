@@ -1,0 +1,54 @@
+[
+  {
+    "hash": "sha256-/1wI4oDvYawstciJmPCLSWC4t3pRs7Ga8nWXWnXPswE=",
+    "label": "window.IcarusAppearance.sync();"
+  },
+  {
+    "hash": "sha256-R7EB62YEdXUFbgKU6bIxrUFAtRH/tvWnOQfAq+0ZGjo=",
+    "label": "if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {"
+  },
+  {
+    "hash": "sha256-gDXd8p/Sk8OwckwnFVunfGfobQuHW1X3J+g/6kFCcsg=",
+    "label": "window.dataLayer = window.dataLayer || [];"
+  },
+  {
+    "hash": "sha256-SbTo/Jsg6Vt38kt8Nq0Kgzs5NijwuC1myFy9s7uxCjk=",
+    "label": "window.paceOptions = Object.assign({}, window.paceOptions, {"
+  },
+  {
+    "hash": "sha256-k8wirgChfMnv/TK6gkrg0dGwrfiQMr8Twtvuq9MfXnU=",
+    "label": "(function () {"
+  },
+  {
+    "hash": "sha256-TkKvYio4tBaOK3GR8WlxzbKZOw6LEgH4kMn2Xau3Tk0=",
+    "label": "(function checkBrowser(requiredFeatures) {"
+  },
+  {
+    "hash": "sha256-ccCE2Lvmaq5KRdEIltLSc+MXokkWrUanGJZ6AICjo4w=",
+    "label": "(function installGallery(window) {"
+  },
+  {
+    "hash": "sha256-sHlNWZs24N9f1IRUnK5XKxnPb+lYKY/zO5k80k/atFQ=",
+    "label": "var IcarusThemeSettings = {\"gallery\":true,\"article\":{\"highlight\":{\"clipboard\":true,\"fold\":\"\",\"fold_preview\":0}},\"i18n\":{"
+  },
+  {
+    "hash": "sha256-FPg0j2GYXtMqYR7a8WQUgrClzR/4520AlEpoz5f3uic=",
+    "label": "(function installGallery(window) {"
+  },
+  {
+    "hash": "sha256-zK4OClyQ2tQ4PFvXxz4zV7fZBBoOLw/QfDYxpGk7rig=",
+    "label": "import { JustifiedGallery } from \"https://cdn.jsdelivr.net/npm/justified-gallery@4.0.2/dist/justified-gallery.js\";"
+  },
+  {
+    "hash": "sha256-QUIvH1KnrWQ61+HDPUUv+7DTTfOPIoBl3fPK0260n/Y=",
+    "label": "window.MathJax = window.MathJax || {"
+  },
+  {
+    "hash": "sha256-aXT9pvHg/3ONjqolslqokga+imdUzqDxyr4dQayrWnY=",
+    "label": "(function installSearchbox(window) {"
+  },
+  {
+    "hash": "sha256-19bpYL+4qe0p+ghNL1K2FYLp81C025GdwIaDOI31Pfg=",
+    "label": "function initInsight() {"
+  }
+]
