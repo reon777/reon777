@@ -37,3 +37,16 @@ test('does not expose data URLs or script contents', () => {
   assert.ok(state.logs[1].includes('data:'));
   assert.ok(!state.logs[1].includes('SECRET'));
 });
+
+test('identifies opaque schemes and sanitizes the initiator', () => {
+  const state = setup('?csp-debug=1');
+  state.listener({ disposition: 'report', effectiveDirective: 'worker-src', blockedURI: 'blob', sourceFile: 'https://example.com/private?token=SECRET', lineNumber: 42 });
+  state.listener({ disposition: 'report', effectiveDirective: 'script-src-attr', blockedURI: 'inline', sourceFile: 'chrome-extension://PRIVATE-ID/private.js', lineNumber: 1 });
+  assert.ok(state.logs[1].includes('"source":"blob:"'));
+  assert.ok(state.logs[1].includes('"initiator":"https://example.com"'));
+  assert.ok(state.logs[1].includes('"line":42'));
+  assert.ok(state.logs[2].includes('"initiator":"chrome-extension:"'));
+  assert.ok(!state.logs.join('').includes('SECRET'));
+  assert.ok(!state.logs.join('').includes('private'));
+  assert.ok(!state.logs.join('').includes('PRIVATE-ID'));
+});
