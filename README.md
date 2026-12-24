@@ -81,7 +81,10 @@ npm run build
 
 `npm audit` で既知の脆弱性を確認する。CI は High 以上の指摘で失敗する。
 Dependabot は npm を毎週、GitHub Actions を毎月チェックする設定。
-更新PRを作成する設定で、自動マージは設定していない。`.nvmrc` のNode.jsバージョンは別途更新する。
+公開から3日たっていない版は待つ。脆弱性の修正は待たない。
+npm の patch と minor の更新は、CI の `build` が通れば自動でマージされ、そのまま公開される。major、0.x の minor、GitHub Actions の更新は手動でマージする。
+自動マージには、リポジトリ設定の「Allow auto-merge」と、`master` のブランチ保護で `build` を必須にする設定が要る。
+`.nvmrc` のNode.jsバージョンは別途更新する。
 GitHub の Dependabot alerts / Secret scanning の有効化はリポジトリ設定で別途行う。
 
 `hexo-toc` は使用せず、Icarus の目次ウィジェットを利用する。

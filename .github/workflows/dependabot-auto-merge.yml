@@ -1,0 +1,36 @@
+name: Dependabot auto-merge
+
+on: pull_request
+
+permissions: {}
+
+jobs:
+  auto-merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'reon777/reon777'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Fetch Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+
+      # すべての部品が patch か minor のときだけ予約する。実際のマージは必須の CI が通ってから GitHub が行う
+      # 0.x の minor は互換性が壊れうるので対象外
+      # GITHUB_TOKEN ではワークフローのファイルを変えられないので、GitHub Actions の更新も対象外
+      - name: Enable auto-merge for patch and minor updates
+        if: steps.metadata.outputs.package-ecosystem == 'npm_and_yarn'
+        env:
+          DEPENDENCIES: ${{ steps.metadata.outputs.updated-dependencies-json }}
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          if jq -e 'length > 0 and all(.[];
+              .updateType == "version-update:semver-patch"
+              or (.updateType == "version-update:semver-minor" and (.prevVersion | test("^v?[1-9]"))))' <<< "$DEPENDENCIES"; then
+            gh pr merge --auto --squash "$PR_URL"
+          else
+            echo "手動で確認する更新なので、自動マージしない"
+          fi
