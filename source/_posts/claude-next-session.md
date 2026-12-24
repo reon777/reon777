@@ -174,7 +174,7 @@ import time
 HOME = os.path.expanduser("~")
 SESSIONS = HOME + "/Library/Application Support/Claude/claude-code-sessions/*/*/local_*.json"
 TRANSCRIPTS = HOME + "/.claude/projects/*/{}.jsonl"
-LOGS = [HOME + "/Library/Logs/Claude/" + n for n in ("main1.log", "main.log")]  # 古い順
+LOGS = [HOME + "/Library/Logs/Claude/" + n for n in ("main.log", "main1.log")]  # 新しい順
 VISITS = HOME + "/.local/state/claude-next-session.json"
 MIN, HOUR, DAY = 60_000, 3_600_000, 86_400_000
 MAX_AGE = 7 * DAY          # これより古いものは出さない
@@ -232,20 +232,35 @@ def asking_mid_turn(s):
     return bool(waiting)
 
 
-def permission_requests():
-    """アプリのログから、まだ答えていない許可の求めを {セッション: 最後に求めた時刻} で返す。"""
-    waiting = {}
+def read_log(since):
+    """アプリのログを、since より後の分だけ、後ろから少しずつ読む（全部で10MBを超えるため）。"""
+    start = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(since / 1000 - 1)).encode()
+    log = b""
     for path in LOGS:
         try:
             with open(path, "rb") as f:
-                log = f.read()
+                pos = f.seek(0, 2)
+                while pos > 0:
+                    size = min(pos, 500_000)
+                    pos -= size
+                    f.seek(pos)
+                    log = f.read(size) + log
+                    first = re.search(rb"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d", log, re.M)
+                    if first and first[0] < start:
+                        return log
         except OSError:
-            continue
-        for at, asked, sid, answered in PERMISSION.findall(log):
-            if asked:
-                waiting[asked] = (sid.decode(), at.decode())
-            else:
-                waiting.pop(answered, None)
+            break
+    return log
+
+
+def permission_requests(since):
+    """アプリのログから、まだ答えていない許可の求めを {セッション: 最後に求めた時刻} で返す。"""
+    waiting = {}
+    for at, asked, sid, answered in PERMISSION.findall(read_log(since)):
+        if asked:
+            waiting[asked] = (sid.decode(), at.decode())
+        else:
+            waiting.pop(answered, None)
     out = {}
     for sid, at in waiting.values():
         try:
@@ -293,7 +308,8 @@ def classify(s, now, permissions):
 
 
 def candidates(sessions, visits, now):
-    permissions = permission_requests() if any(s.get("turnOpenAt") for s in sessions.values()) else {}
+    opened = [s["turnOpenAt"] for s in sessions.values() if s.get("turnOpenAt")]
+    permissions = permission_requests(min(opened)) if opened else {}
     newest_run = {}
     for s in sessions.values():
         if s.get("scheduledTaskId"):
