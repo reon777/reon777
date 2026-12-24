@@ -149,8 +149,6 @@ Claude アプリが前面にあるときだけ動くので、他のアプリの 
 
 ### スクリプト
 
-ちなみに、調べるところからスクリプトを書くところまで、全部 Claude Code にやってもらった
-
 <details>
 <summary>claude-next-session.py（クリックで開く）</summary>
 
