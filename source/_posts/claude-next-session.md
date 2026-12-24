@@ -54,11 +54,14 @@ Claude Code のデスクトップアプリで、次に自分が見るべきセ�
 
 ![⌘E を押してからセッションが切り替わるまで](/images/claude-next-session-flow.png)
 
-1. Karabiner-Elements が `⌘E` を受け取って、Python のスクリプトを実行する
-2. スクリプトが、アプリの残しているセッションの記録を読んで、1つ選ぶ
+1. Karabiner-Elements が `⌘E` を受け取って、launchd にスクリプトの実行を頼む
+2. launchd が動かした Python のスクリプトが、アプリの残しているセッションの記録を読んで、1つ選ぶ
 3. `claude://` で始まるリンクを開くと、アプリがそのセッションに切り替わる
 
 Karabiner はキーの置き換えだけじゃなくて、`shell_command` でコマンドも実行できる
+
+launchd は、macOS に最初から入っている、プログラムを起動する係
+Karabiner から直接スクリプトを動かすと優先度が低くなって、Mac が重いときに数秒待たされた。launchd に頼むと、普通のアプリと同じ優先度で動かせる
 
 セッションの記録はここに JSON で入っている
 
@@ -102,7 +105,40 @@ Karabiner はキーの置き換えだけじゃなくて、`shell_command` でコ
 /usr/bin/python3 ~/.config/karabiner/scripts/claude-next-session.py --list
 ```
 
-#### 2. Karabiner に登録する
+#### 2. launchd に登録する
+
+次の内容を `~/Library/LaunchAgents/local.claude-next-session.plist` に保存する
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>local.claude-next-session</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/sh</string>
+    <string>-c</string>
+    <string>exec /usr/bin/python3 "$HOME/.config/karabiner/scripts/claude-next-session.py"</string>
+  </array>
+  <key>ProcessType</key>
+  <string>Interactive</string>
+  <key>ThrottleInterval</key>
+  <integer>1</integer>
+</dict>
+</plist>
+```
+
+保存したら、ターミナルで一度だけ実行する。次のログインからは自動で読み込まれる
+
+```bash
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.claude-next-session.plist
+```
+
+登録しても、スクリプトが動くのは `⌘E` を押したときだけ
+
+#### 3. Karabiner に登録する
 
 Karabiner-Elements の「Complex Modifications」→「Add your own rule」に、次の内容を貼って保存する
 
@@ -122,7 +158,7 @@ Karabiner-Elements の「Complex Modifications」→「Add your own rule」に�
       },
       "to": [
         {
-          "shell_command": "/usr/bin/python3 \"$HOME/.config/karabiner/scripts/claude-next-session.py\""
+          "shell_command": "/bin/launchctl kickstart gui/$(id -u)/local.claude-next-session"
         }
       ],
       "conditions": [
