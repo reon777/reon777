@@ -10,6 +10,8 @@ tags:
 Claude Code のデスクトップアプリで、次に自分が見るべきセッションを `⌘E` 一発で開けるようにした
 めちゃくちゃ便利なので紹介します
 
+![⌘E を押すたびに順に開くイメージ（実際の画面ではなく、セッション名も架空）](/images/claude-next-session-demo.webp)
+
 ### 困っていたこと
 
 セッションをいくつも並行で動かしていると、どれが自分待ちなのか分からなくなる
@@ -49,6 +51,8 @@ Claude Code のデスクトップアプリで、次に自分が見るべきセ�
 - 定期実行のうち、問題なく終わったものと、同じ名前の古いもの
 
 ### 仕組み
+
+![⌘E を押してからセッションが切り替わるまで](/images/claude-next-session-flow.png)
 
 1. Karabiner-Elements が `⌘E` を受け取って、Python のスクリプトを実行する
 2. スクリプトが、アプリの残しているセッションの記録を読んで、1つ選ぶ
@@ -148,6 +152,9 @@ Claude アプリが前面にあるときだけ動くので、他のアプリの 
 ### スクリプト
 
 ちなみに、調べるところからスクリプトを書くところまで、全部 Claude Code にやってもらった
+
+<details>
+<summary>claude-next-session.py（クリックで開く）</summary>
 
 ```python
 #!/usr/bin/python3
@@ -348,3 +355,5 @@ def main():
 if __name__ == "__main__":
     main()
 ```
+
+</details>
