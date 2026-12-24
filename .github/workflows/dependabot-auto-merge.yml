@@ -20,7 +20,8 @@ jobs:
       # PR が更新されるたびに予約を外し、下の判定に通ったときだけ予約し直す
       - name: Cancel existing auto-merge
         run: |
-          if [ "$(gh pr view "$PR_URL" --json autoMergeRequest --jq '.autoMergeRequest != null')" = true ]; then
+          reserved="$(gh pr view "$PR_URL" --json autoMergeRequest --jq '.autoMergeRequest != null')"
+          if [ "$reserved" = true ]; then
             gh pr merge --disable-auto "$PR_URL"
           fi
 
