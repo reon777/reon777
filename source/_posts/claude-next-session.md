@@ -35,7 +35,7 @@ Claude Code のデスクトップアプリで、次に自分が見るべきセ�
 
 `⌘E` を押すたびに、次の順で1つずつ開く
 
-1. 選択肢の質問を出して止まっているもの
+1. 選択肢の質問を出しているか、コマンドの実行などの許可を待って止まっているもの
 2. 「次にやること」が残っているもの（既読も含む）
 3. 作業が終わっていて、まだ見ていないもの
 
@@ -75,7 +75,10 @@ Karabiner はキーの置き換えだけじゃなくて、`shell_command` でコ
 `lastTurnEdgeAt` が `lastFocusedAt` より新しければ未読、と判断している
 `needs_action` には「下書きを確認して『送って』と返信」のような文が入っている。これがあるおかげで、既読でも対応が残っているものを拾える
 
-スクリプトは記録を読むだけで、`⌘E` を押しても AI は動かない
+許可待ちかどうかはこの記録では分からないので、アプリのログ（`~/Library/Logs/Claude/main.log`）を見ている
+許可を求めた時と答えた時の両方が残るので、まだ答えていないものが許可待ちになる
+
+スクリプトは記録とログを読むだけで、`⌘E` を押しても AI は動かない
 
 ### 設定方法
 
@@ -136,10 +139,9 @@ Claude アプリが前面にあるときだけ動くので、他のアプリの 
 
 ### 注意点
 
-- 記録のファイルは公開された仕様ではないので、アプリの更新で動かなくなるかもしれない
+- 記録のファイルやログは公開された仕様ではないので、アプリの更新で動かなくなるかもしれない
 - `needs_action` は AI の要約らしく、漏れたり、もう済んだものが残っていたりする
-- コマンドの実行などの許可待ちは拾えない。こっちは標準の `⌘⇧J` を使う
-- 子のセッションが止まっていても開かない。これも `⌘⇧J` で見る
+- 子のセッションが止まっていても開かない。こっちは標準の `⌘⇧J` で見る
 
 もう終わったセッションはアーカイブしておくと、出てこなくなる
 
@@ -165,12 +167,16 @@ import time
 HOME = os.path.expanduser("~")
 SESSIONS = HOME + "/Library/Application Support/Claude/claude-code-sessions/*/*/local_*.json"
 TRANSCRIPTS = HOME + "/.claude/projects/*/{}.jsonl"
+LOGS = [HOME + "/Library/Logs/Claude/" + n for n in ("main1.log", "main.log")]  # 古い順
 VISITS = HOME + "/.local/state/claude-next-session.json"
 MIN, HOUR, DAY = 60_000, 3_600_000, 86_400_000
 MAX_AGE = 7 * DAY          # これより古いものは出さない
 SETTLE = 3 * MIN           # 終わった直後で要約がまだ無いものを待つ時間
 STALLED = HOUR             # 「作業の途中」のまま止まったとみなす時間
 ASKING_TOOLS = {"AskUserQuestion", "ExitPlanMode"}
+PERMISSION = re.compile(
+    rb"^(\S+ \S+) .*?(?:Emitted tool permission request (\S+) for .+ in session (\S+)"
+    rb"|Received permission response for ([^\s:]+))", re.M)
 
 
 def load():
@@ -219,13 +225,42 @@ def asking_mid_turn(s):
     return bool(waiting)
 
 
-def classify(s, now):
+def permission_requests():
+    """アプリのログから、まだ答えていない許可の求めを {セッション: 最後に求めた時刻} で返す。"""
+    waiting = {}
+    for path in LOGS:
+        try:
+            with open(path, "rb") as f:
+                log = f.read()
+        except OSError:
+            continue
+        for at, asked, sid, answered in PERMISSION.findall(log):
+            if asked:
+                waiting[asked] = (sid.decode(), at.decode())
+            else:
+                waiting.pop(answered, None)
+    out = {}
+    for sid, at in waiting.values():
+        try:
+            ms = time.mktime(time.strptime(at, "%Y-%m-%d %H:%M:%S")) * 1000
+        except ValueError:
+            continue
+        out[sid] = max(out.get(sid, 0), ms)
+    return out
+
+
+def classify(s, now, permissions):
     """(優先度, 理由) を返す。見なくてよければ None。"""
     edge = s.get("lastTurnEdgeAt") or 0
     if now - max(edge, s.get("lastActivityAt") or 0) > MAX_AGE:
         return None
     if s.get("turnOpenAt"):
-        return (0, "質問への回答待ち") if asking_mid_turn(s) else None
+        if asking_mid_turn(s):
+            return (0, "質問への回答待ち")
+        # 今の作業が始まる前の求めは、中断されて答えが残らなかったもの（ログの時刻は秒まで）
+        if permissions.get(s["sessionId"], 0) >= s["turnOpenAt"] - 1000:
+            return (0, "許可待ち")
+        return None
 
     summary = s.get("postTurnSummary") or {}
     if s.get("postTurnSummaryFor") != s.get("lastAssistantUuid"):
@@ -251,6 +286,7 @@ def classify(s, now):
 
 
 def candidates(sessions, visits, now):
+    permissions = permission_requests() if any(s.get("turnOpenAt") for s in sessions.values()) else {}
     newest_run = {}
     for s in sessions.values():
         if s.get("scheduledTaskId"):
@@ -263,7 +299,7 @@ def candidates(sessions, visits, now):
             continue
         if s.get("scheduledTaskId") and (s.get("createdAt") or 0) < newest_run[(s["scheduledTaskId"], s.get("title"))]:
             continue
-        c = classify(s, now)
+        c = classify(s, now, permissions)
         if not c:
             continue
         edge = s.get("lastTurnEdgeAt") or 0
