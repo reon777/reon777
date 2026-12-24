@@ -1,0 +1,48 @@
+name: Dependabot auto-merge
+
+on: pull_request
+
+permissions: {}
+
+jobs:
+  auto-merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'reon777/reon777'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR_URL: ${{ github.event.pull_request.html_url }}
+
+    steps:
+      # PR が更新されるたびに予約を外し、下の判定に通ったときだけ予約し直す
+      - name: Cancel existing auto-merge
+        run: |
+          reserved="$(gh pr view "$PR_URL" --json autoMergeRequest --jq '.autoMergeRequest != null')"
+          if [ "$reserved" = true ]; then
+            gh pr merge --disable-auto "$PR_URL"
+          fi
+
+      - name: Fetch Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+
+      # Dependabot が挙げた更新対象が、すべて patch か minor のときだけ予約する。
+      # metadata は最初のコミットしか見ないので、コミットが足された PR（2件以上）は対象外。実際のマージは必須の CI が通ってから GitHub が行う
+      # 0.x の minor は互換性が壊れうるので対象外
+      # GITHUB_TOKEN ではワークフローのファイルを変えられないので、GitHub Actions の更新も対象外
+      - name: Enable auto-merge for patch and minor updates
+        if: steps.metadata.outputs.package-ecosystem == 'npm_and_yarn' && github.event.pull_request.commits == 1
+        env:
+          DEPENDENCIES: ${{ steps.metadata.outputs.updated-dependencies-json }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if jq -e 'length > 0 and all(.[];
+              .updateType == "version-update:semver-patch"
+              or (.updateType == "version-update:semver-minor" and (.prevVersion | test("^v?[1-9]"))))' <<< "$DEPENDENCIES"; then
+            gh pr merge --auto --squash --match-head-commit "$HEAD_SHA" "$PR_URL"
+          else
+            echo "手動で確認する更新なので、自動マージしない"
+          fi
